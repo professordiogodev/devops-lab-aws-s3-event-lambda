@@ -69,6 +69,37 @@ Everything is named after `clippy-inbox` and ends with **your handle** (your cla
 2. **Let S3 call the function.** This is a *resource-based* permission on the function (`lambda add-permission`): the principal `s3.amazonaws.com`, the action `lambda:InvokeFunction`, and two conditions that matter: the **source ARN** is your bucket and the **source account** is yours. Without the account condition, a bucket with the same name in someone else's account could invoke your function (S3 bucket names get reused after deletion).
 3. Configure the bucket's **event notification**: `s3:ObjectCreated:*`, to your function, with a **prefix `inbox/` and suffix `.csv`**.
 
+<details>
+<summary>Show the CLI shape of steps 2 and 3</summary>
+
+Step 2, the permission on the function (the two conditions are the point):
+
+```bash
+aws lambda add-permission --function-name clippy-inbox-<handle> --statement-id s3-invoke \
+  --action lambda:InvokeFunction --principal s3.amazonaws.com \
+  --source-arn arn:aws:s3:::clippy-inbox-<handle>-<account id> --source-account <account id>
+```
+
+Step 3, the notification, saved as `notification.json` (the `Filter` block holds the prefix and the suffix):
+
+```json
+{ "LambdaFunctionConfigurations": [ {
+    "LambdaFunctionArn": "arn:aws:lambda:us-east-1:<account id>:function:clippy-inbox-<handle>",
+    "Events": ["s3:ObjectCreated:*"],
+    "Filter": { "Key": { "FilterRules": [
+      { "Name": "prefix", "Value": "inbox/" },
+      { "Name": "suffix", "Value": ".csv" } ] } } } ] }
+```
+
+```bash
+aws s3api put-bucket-notification-configuration --bucket clippy-inbox-<handle>-<account id> \
+  --notification-configuration file://notification.json
+```
+
+Do the permission **first**: S3 checks it when you save the notification and refuses with *Unable to validate the destination configuration* if it is missing. Use the Region you use everywhere in this course in the function ARN (`us-east-1`).
+
+</details>
+
 Do it once in the console first if you like (S3 > the bucket > Properties > Event notifications), then read the same configuration with the CLI:
 
 ```bash
