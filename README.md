@@ -25,7 +25,7 @@
 
 ## 🎬 The situation
 
-<p align="center"><img src="assets/gifs/situation.gif?v=a632ff43" width="300" alt="A file dropped in an inbox folder triggering a function that writes a report"></p>
+<p align="center"><img src="assets/gifs/situation.gif?v=9397f241" width="300" alt="A file dropped in an inbox folder triggering a function that writes a report"></p>
 
 **The mailroom.** Clippy's partners send CSV files of links they want shortened, a short code and a URL per line. Today the files arrive by e-mail, and an intern opens each one, squints at it and fixes the typos. Last month a file with a wrong header was imported anyway and 4,000 links went to the wrong place.
 
